@@ -40,6 +40,7 @@ export class InteractionManager {
   private maxLamps = 8;
   private lit = 0;
   readonly size: number;
+  /** Bounds in the resting pose, for example with a laptop lid open. */
   readonly bounds: Box3;
 
   constructor(private model: InspectedModel, private scene: Object3D, private lift: Object3D, private invalidate: () => void) {
@@ -65,6 +66,12 @@ export class InteractionManager {
         rig.explodeDir.applyQuaternion(h.node.parent!.getWorldQuaternion(new Quaternion()).invert());
       }
       this.rigs.set(h.id, rig);
+    }
+    if ([...this.rigs.values()].some((r) => r.value)) {
+      this.poseAll();
+      scene.updateMatrixWorld(true);
+      this.bounds = contentBounds(model, scene);
+      this.size = this.bounds.getSize(v.clone()).length();
     }
   }
 

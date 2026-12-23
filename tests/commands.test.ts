@@ -40,6 +40,8 @@ describe("wider language", () => {
   one("car", "turn the steering wheel 90 degrees", { type: "joint", targets: ["Steering_Wheel"] });
   one("car", "make it night", { type: "mood", mood: "night" });
   one("car", "view from the back", { type: "view", name: "back" });
+  one("car", "show me the back", { type: "view", name: "back" });
+  one("house", "show the front of the house", { type: "view", name: "front" });
   one("car", "turn off the headlights", { type: "light", on: false });
   one("car", "hide the left front door", { type: "visible", targets: ["Door_Front_Left"], visible: false });
   one("car", "sit in the driver seat", { type: "view", name: "Driver seat" });
@@ -73,7 +75,8 @@ describe("refuses what the model can't do", () => {
 });
 
 describe("model requests", () => {
-  it.each([["generate a vintage motorbike", "generate"], ["create an articulated desk lamp", "generate"], ["show me a house", "library"], ["make a robot dog", "generate"], ["load the gearbox", "library"]])("%s", (t, intent) => expect(run("car", t).intent).toBe(intent));
+  it.each([["generate a vintage motorbike", "generate"], ["create an articulated desk lamp", "generate"], ["show me a house", "library"], ["make a robot dog", "generate"], ["load the gearbox", "library"], ["open the house model", "library"], ["show me the laptop", "library"]])("%s", (t, intent) => expect(run("car", t).intent).toBe(intent));
+  it("does not swap the model for a missing part", () => expect(["unknown", "act"]).toContain(run("car", "open the sunroof").intent));
   it("keeps the wording", () => expect(run("car", "Generate a Vintage red Motorbike.")).toEqual({ intent: "generate", prompt: "Vintage red Motorbike" }));
 });
 

@@ -62,6 +62,7 @@ export function dispatch(a: Action, opts: { quick?: boolean } = {}) {
   switch (a.type) {
     case "view": straighten(turn); camera.view(a.name); break;
     case "floor": straighten(turn); camera.view(a.order === null ? "hero" : "floor"); break;
+    case "explode": if (s.explode !== a.value) camera.explode(a.value); break;
     case "zoom": camera.zoom(a.factor); break;
     case "focus": camera.focus(manager.boxOf(a.targets)); break;
     case "turntable": if (a.degrees !== undefined) spinOnce(turn, a.degrees); break;
@@ -100,7 +101,7 @@ function resetAll() {
   });
   live.manager.resetMotion();
   straighten(live.turn);
-  live.camera.view("hero");
+  live.camera.explode(0);
 }
 
 /** What a tap on a part does: its most natural action. */

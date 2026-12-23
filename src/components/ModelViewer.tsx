@@ -8,7 +8,7 @@ import type CameraControlsImpl from "camera-controls";
 import { ToneMappingMode } from "postprocessing";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BufferAttribute, Color, DirectionalLight, Group, Mesh, MeshStandardMaterial, NeutralToneMapping, NoToneMapping, PerspectiveCamera, RingGeometry, Vector3, type Material } from "three";
-import { CameraManager } from "@/core/CameraManager";
+import { CameraManager, FOV } from "@/core/CameraManager";
 import { Highlighter } from "@/core/Highlighter";
 import { InteractionManager } from "@/core/InteractionManager";
 import { inspectModel } from "@/core/ModelInspector";
@@ -27,7 +27,7 @@ export const ModelViewer = memo(function ModelViewer({ inset }: { inset: Inset }
   const q = QUALITY[tier];
   return (
     <Canvas
-      frameloop="demand" shadows="percentage" dpr={dpr} camera={{ fov: 30, position: [6, 3, 8] }}
+      frameloop="demand" shadows="percentage" dpr={dpr} camera={{ fov: FOV, position: [6, 3, 8] }}
       gl={{ antialias: !q.bloom, powerPreference: "high-performance", stencil: false }}
       onPointerMissed={(e) => e.type === "click" && dispatch({ type: "select", target: null })}
       onCreated={({ gl }) => { gl.domElement.setAttribute("aria-label", "3D model. Drag to rotate, scroll to zoom, right-drag to pan."); gl.domElement.tabIndex = 0; }}
@@ -117,16 +117,15 @@ function Lighting() {
       <mesh ref={ground} geometry={disc} scale={size * 3.2} position={[0, -size * 0.0008, 0]} receiveShadow renderOrder={-2} raycast={() => null}>
         <meshStandardMaterial vertexColors transparent depthWrite={false} roughness={0.94} envMapIntensity={0.55} />
       </mesh>
-      <ContactShadows key={`${source}-${status}-${tier}`} position={[0, size * 0.0006, 0]} scale={size * 1.6} far={size * 0.16} blur={1.6} opacity={0.62} resolution={QUALITY[tier].contact} renderOrder={-1} />
+      <ContactShadows key={`${source}-${status}-${tier}`} position={[0, size * 0.0006, 0]} scale={size * 1.6} far={size * 0.16} blur={2.1} opacity={0.68} resolution={QUALITY[tier].contact} renderOrder={-1} />
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#3c4044"]} />
-        <Lightformer form="rect" intensity={3.2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[9, 3.2, 1]} />
-        <Lightformer form="rect" intensity={1.5} position={[0, 5, 5]} rotation-x={Math.PI * 0.75} scale={[9, 1.1, 1]} />
-        <Lightformer form="rect" intensity={2.6} position={[-6, 2.2, 1]} rotation-y={Math.PI / 2} scale={[7, 1.6, 1]} />
-        <Lightformer form="rect" intensity={1.8} position={[6, 2.4, -1]} rotation-y={-Math.PI / 2} scale={[7, 2.2, 1]} />
-        <Lightformer form="rect" intensity={1.3} position={[0, 1.8, -7]} scale={[10, 2, 1]} />
-        <Lightformer form="rect" intensity={1.1} position={[0, 2, 7]} rotation-y={Math.PI} scale={[8, 2.6, 1]} />
-        <Lightformer form="rect" intensity={0.55} color="#e9e4dc" position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[14, 14, 1]} />
+        <color attach="background" args={["#767b7e"]} />
+        <Lightformer form="rect" intensity={3.4} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 3.4, 1]} />
+        <Lightformer form="rect" intensity={2.4} position={[-6, 1.8, 1]} rotation-y={Math.PI / 2} scale={[9, 2.2, 1]} />
+        <Lightformer form="rect" intensity={2.4} position={[6, 1.8, 0]} rotation-y={-Math.PI / 2} scale={[9, 2.2, 1]} />
+        <Lightformer form="rect" intensity={1.6} position={[0, 1.8, -7]} scale={[10, 2, 1]} />
+        <Lightformer form="rect" intensity={1.8} position={[0, 1.8, 7]} rotation-y={Math.PI} scale={[9, 2, 1]} />
+        <Lightformer form="rect" intensity={0.8} color="#e9e4dc" position={[0, -4, 0]} rotation-x={-Math.PI / 2} scale={[16, 16, 1]} />
       </Environment>
     </>
   );
@@ -153,7 +152,7 @@ function Stage({ inset }: { inset: Inset }) {
 
   useLayoutEffect(() => {
     if (!controls.current) return;
-    cam.current = new CameraManager(controls.current, camera as PerspectiveCamera, () => ({ width: gl.domElement.clientWidth, height: gl.domElement.clientHeight }));
+    cam.current = new CameraManager(controls.current, camera as PerspectiveCamera, () => ({ width: gl.domElement.clientWidth, height: gl.domElement.clientHeight }), invalidate);
     hi.current = new Highlighter(invalidate);
     return () => hi.current?.dispose();
   }, [camera, gl, invalidate]);
@@ -208,7 +207,7 @@ function Stage({ inset }: { inset: Inset }) {
         if ((e as Error).name === "AbortError") return;
         console.error(e);
         shown.current = null;
-        useViewer.setState({ status: "error", registry: null, error: friendly(e as Error) });
+        useViewer.setState({ status: "error", registry: null, message: null, error: friendly(e as Error) });
       }
     })();
     return () => { ctl.abort(); cleanup?.(); invalidate(); };

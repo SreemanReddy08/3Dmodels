@@ -4,8 +4,8 @@ export interface Quality { dpr: number; shadows: number; ao: boolean; bloom: boo
 
 export const QUALITY: Record<Tier, Quality> = {
   low: { dpr: 1, shadows: 512, ao: false, bloom: false, msaa: 0, contact: 256, lod: true, lamps: 3 },
-  medium: { dpr: 1.5, shadows: 1024, ao: false, bloom: true, msaa: 4, contact: 512, lod: false, lamps: 6 },
-  high: { dpr: 2, shadows: 2048, ao: true, bloom: true, msaa: 4, contact: 512, lod: false, lamps: 10 },
+  medium: { dpr: 1.5, shadows: 1024, ao: false, bloom: true, msaa: 4, contact: 256, lod: false, lamps: 6 },
+  high: { dpr: 2, shadows: 2048, ao: true, bloom: true, msaa: 4, contact: 256, lod: false, lamps: 10 },
 };
 
 export function webglSupport(): boolean {

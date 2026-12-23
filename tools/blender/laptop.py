@@ -102,7 +102,7 @@ def build():
     for lp in me.loops:
         c = me.vertices[lp.vertex_index].co
         uv.data[lp.index].uv = (c.x / 2.98 + .5, .5 - c.y / 1.90)
-    light(s, "screen", "Display", "#ffffff", 1.35, dict(type="point", intensity=.7, distance=5, offset=(0, 0, -.8), color="#f2a27c"), ["screen", "display", "monitor"], "Display", on=True, useMap=True)
+    light(s, "screen", "Display", "#ffffff", 1.35, dict(type="point", intensity=.22, distance=5, offset=(0, 0, -.8), color="#f2a27c"), ["screen", "display", "monitor"], "Display", on=True, useMap=True)
     hg = join([cyl("h", .035, .5, dark, (sx * .95, D / 2 - .02, zt - .004), axis="X", seg=20) for sx in (-1, 1)], "Hinges", root)
     comp(hg, "frame", "Hinges", tags=["hinge"], group="Case")
     # ---- internals

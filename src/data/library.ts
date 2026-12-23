@@ -13,5 +13,5 @@ export const LIBRARY: LibraryItem[] = [
 
 export const libraryModel = (id: string): ModelSource => {
   const item = LIBRARY.find((m) => m.id === id) ?? LIBRARY[0];
-  return { id: item.id, title: item.title, origin: "library", url: `${config.assetBase}models/${item.id}.glb`, lodUrl: `${config.assetBase}models/${item.id}.lod1.glb` };
+  return { id: item.id, title: item.title, origin: "library", url: `${config.assetBase}models/${item.id}${config.modelExt}`, lodUrl: `${config.assetBase}models/${item.id}.lod1${config.modelExt}` };
 };

@@ -22,6 +22,7 @@ export interface StudioProps {
 }
 
 export function Studio({ services, initial = "car", save }: StudioProps) {
+  useState(() => configureServices(services)); // before the children's effects ask for them
   const root = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<"wait" | "yes" | "no">("wait");
   const [narrow, setNarrow] = useState(false);
@@ -31,11 +32,10 @@ export function Studio({ services, initial = "car", save }: StudioProps) {
   const dark = useViewer((s) => MOODS[s.mood].dark);
 
   useEffect(() => {
-    configureServices(services);
     if (!webglSupport()) return setReady("no");
     const tier = detectTier();
     useViewer.setState({ tier, dpr: Math.min(QUALITY[tier].dpr, devicePixelRatio || 1) });
-    const mq = matchMedia("(max-width: 899px)");
+    const mq = matchMedia("(max-width: 1099px)");
     const f = () => setNarrow(mq.matches);
     f();
     mq.addEventListener("change", f);
@@ -44,7 +44,7 @@ export function Studio({ services, initial = "car", save }: StudioProps) {
     return () => mq.removeEventListener("change", f);
   }, [services, initial]);
 
-  const inset = useMemo(() => (narrow ? { right: 0, bottom: sheet ? 420 : 230, top: 64 } : { right: 352, bottom: 130, top: 40 }), [narrow, sheet]);
+  const inset = useMemo(() => (narrow ? { right: 0, bottom: sheet ? 420 : 230, top: 64 } : { right: 352, bottom: 150, top: 76 }), [narrow, sheet]);
 
   if (ready === "no") return <Fallback />;
   return (
@@ -58,8 +58,8 @@ export function Studio({ services, initial = "car", save }: StudioProps) {
       <LoadState />
       {narrow ? (
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
-          <div className="flex items-start justify-between gap-2 p-3"><Title save={save} compact /><Toolbar root={root} /></div>
-          <div className="flex flex-col gap-2 p-2">
+          <div className="flex items-start justify-between gap-2 p-3"><Title save={save} compact /><Toolbar root={root} compact /></div>
+          <div className="mx-auto flex w-full max-w-[720px] flex-col gap-2 p-2">
             {!sheet && <Library row />}
             <PromptBar />
             <aside className="panel pointer-events-auto flex flex-col px-3" aria-label="Model controls">
@@ -70,8 +70,8 @@ export function Studio({ services, initial = "car", save }: StudioProps) {
         </div>
       ) : (
         <div className="pointer-events-none absolute inset-0 grid grid-cols-[auto_minmax(0,1fr)_336px] gap-4 p-4">
-          <div className="flex flex-col justify-between gap-4"><Title save={save} /><Library /><div /></div>
-          <div className="flex min-h-0 flex-col items-center justify-between"><Toolbar root={root} /><div className="w-full max-w-[680px]"><PromptBar /></div></div>
+          <div className="flex w-[84px] flex-col gap-3"><Title save={save} /><Library /></div>
+          <div className="flex min-h-0 flex-col items-center justify-between"><div className="self-end xl:self-center"><Toolbar root={root} /></div><div className="w-full max-w-[680px]"><PromptBar /></div></div>
           <aside className="panel pointer-events-auto flex min-h-0 flex-col self-start overflow-hidden px-4 [max-height:calc(100vh-32px)]" aria-label="Model controls">
             <Tabs tab={tab} setTab={setTab} />
             <div className="scroll -mx-4 min-h-0 px-4 pb-2"><ControlPanel tab={tab} /></div>
@@ -89,10 +89,10 @@ function Title({ save, compact }: { save?: StudioProps["save"]; compact?: boolea
   const stats = useViewer((s) => s.registry?.stats);
   const data = useViewer((s) => (s.source?.origin === "generated" ? s.source.data : undefined));
   return (
-    <div className={`pointer-events-auto ${compact ? "min-w-0 pt-1" : "absolute left-5 top-4"}`}>
-      <h1 className={`font-bold leading-none [font-stretch:115%] ${compact ? "truncate text-lg" : "text-[26px]"}`}>{title}</h1>
-      {stats && <p className="mt-1.5 whitespace-nowrap text-sm opacity-75">{size(stats.bytes)}{!compact && `, ${stats.triangles.toLocaleString("en")} triangles`}</p>}
-      {data && save && <button type="button" className="mt-2 flex h-9 items-center gap-2 rounded-lg bg-panel px-3 text-sm" onClick={() => save(`${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.glb`, data)}><Download size={16} />Save GLB</button>}
+    <div className={`pointer-events-auto ${compact ? "panel min-w-0 px-3 py-2" : "panel w-max max-w-[340px] px-3.5 py-2.5"}`}>
+      <h1 className={`font-bold leading-none [font-stretch:115%] ${compact ? "truncate text-lg" : "text-xl"}`}>{title}</h1>
+      {stats && <p className="mt-1 whitespace-nowrap text-[13px] opacity-75">{size(stats.bytes)}{!compact && `, ${stats.triangles.toLocaleString("en")} triangles`}</p>}
+      {data && save && <button type="button" className="mt-2 flex h-9 items-center gap-2 rounded-lg bg-fill px-3 text-sm hover:bg-line" onClick={() => save(`${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.glb`, data)}><Download size={16} />Save GLB</button>}
     </div>
   );
 }

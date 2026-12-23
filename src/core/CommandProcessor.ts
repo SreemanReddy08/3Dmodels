@@ -1,7 +1,11 @@
+import { LIBRARY } from "@/data/library";
 import { Color } from "three";
 import type { Action, Capability, Component, Mood, Registry } from "./types";
 import { clamp01, validateAction } from "./reducer";
 import type { ViewerState } from "@/state/store";
+
+/** "the house" or "the house model" names a sample; "the sunroof" is a part, even if this model lacks one. */
+const onShelf = (what: string) => LIBRARY.some((m) => m.words.includes(what.trim().replace(/ (3d )?model$/, "")));
 
 export type Interpretation =
   | { intent: "act"; actions: Action[]; say: string; sure: boolean }
@@ -132,9 +136,9 @@ function clause(t: string, r: Registry, s: Pick<ViewerState, "parts" | "clips">)
   // ---- rooms and saved views
   const room = r.views.find((v) => new RegExp(`\\b${v.toLowerCase().split(" ")[0]}\\b`).test(t));
   if (room && has(/\b(go|enter|walk|step|take me|look|show|see|view|sit|inside|navigate|visit)\b/) && !has(/\b(light|door|window|furniture)s?\b/)) return { actions: [{ type: "view", name: room }], say: `Now in: ${room.toLowerCase()}.` };
-  const side = t.match(/\b(front|back|rear|left|right|side|top|above|overhead|three[- ]quarter|default)\b(?=.*\b(?:view|angle|side|camera)\b)|\bfrom (?:the )?(front|back|rear|left|right|side|top|above)\b|\b(?:view|camera|look at it)\b.*\b(front|back|rear|left|right|side|top)\b/);
+  const side = t.match(/\b(front|back|rear|left|right|side|top|above|overhead|three[- ]quarter|default)\b(?=.*\b(?:view|angle|side|camera)\b)|\bfrom (?:the )?(front|back|rear|left|right|side|top|above)\b|\b(?:view|camera|look at it)\b.*\b(front|back|rear|left|right|side|top)\b|\b(?:show|see)\b(?: me)?(?: the| its)? (front|back|rear|side|left side|right side|top)(?: of (?:it|the \w+))?$/);
   if (side) {
-    const n = side[1] ?? side[2] ?? side[3];
+    const n = (side[1] ?? side[2] ?? side[3] ?? side[4]).replace(" side", "");
     const v = ({ rear: "back", side: "left", above: "top", overhead: "top", "three-quarter": "hero", "three quarter": "hero", default: "hero" } as Record<string, string>)[n] ?? n;
     return { actions: [{ type: "view", name: v }], say: `${v[0].toUpperCase() + v.slice(1)} view.` };
   }
@@ -256,7 +260,7 @@ export function interpret(input: string, r: Registry | null, s: Pick<ViewerState
   if (gen) {
     const [, verb, article, what] = gen;
     if (/^(generate|create|design|draw|build|3d model of)$/.test(verb)) return { intent: "generate", prompt: clean(input, what) };
-    if (/^(show me|load|open|get|i want|i need|give me)$/.test(verb) && (verb === "load" || (article && article !== "the"))) {
+    if (/^(show me|load|open|get|i want|i need|give me)$/.test(verb) && (verb === "load" || (article && article !== "the") || onShelf(what))) {
       if (!r || !matchParts(what, r, null).parts.length) return { intent: "library", query: clean(input, what) };
     }
     if (verb === "make" && /^(a|an)$/.test(article ?? "")) return { intent: "generate", prompt: clean(input, what) };

@@ -1,6 +1,11 @@
 import type CameraControlsImpl from "camera-controls";
+import gsap from "gsap";
 import { Box3, PerspectiveCamera, Vector3 } from "three";
 import type { ModelMeta, Vec3 } from "./types";
+
+/** A long lens flatters objects; standing in a room or a driver's seat needs a wide one. */
+export const FOV = 24;
+const FOV_INSIDE = 64;
 
 /** All camera moves go through here: presets, part focus, room views and zoom. */
 export class CameraManager {
@@ -8,9 +13,10 @@ export class CameraManager {
   private front = new Vector3(0, 0, 1);
   private views: NonNullable<ModelMeta["views"]> = {};
   private offset = new Vector3();
+  private spread = 0;
   inset = { right: 0, bottom: 0, top: 0 };
 
-  constructor(private controls: CameraControlsImpl, private camera: PerspectiveCamera, private viewport: () => { width: number; height: number }) {
+  constructor(private controls: CameraControlsImpl, private camera: PerspectiveCamera, private viewport: () => { width: number; height: number }, private invalidate: () => void) {
     controls.smoothTime = 0.32;
     controls.draggingSmoothTime = 0.08;
     controls.dollyToCursor = false;
@@ -21,6 +27,7 @@ export class CameraManager {
     this.offset.copy(offset);
     this.front.set(...(meta.front ?? ([0, 0, 1] as Vec3)));
     this.views = meta.views ?? {};
+    this.spread = 0;
     const r = this.box.getSize(new Vector3()).length();
     this.camera.near = r / 400;
     this.camera.far = r * 40;
@@ -39,7 +46,7 @@ export class CameraManager {
     const { width, height } = this.viewport();
     const w = Math.max(120, width - this.inset.right);
     const h = Math.max(120, height - this.inset.bottom - this.inset.top);
-    const t = Math.tan((this.camera.fov * Math.PI) / 360);
+    const t = Math.tan((FOV * Math.PI) / 360);
     const right = new Vector3(0, 1, 0).cross(dir).normalize();
     if (!right.lengthSq()) right.set(1, 0, 0);
     const up = dir.clone().cross(right).normalize();
@@ -50,10 +57,15 @@ export class CameraManager {
     return pad * Math.max((half(up) * height * 1) / (h * t), (half(right) * height) / (w * t)) + depth * 0.75;
   }
 
+  private lens(fov: number, smooth: boolean) {
+    gsap.to(this.camera, { fov, duration: smooth ? 0.9 : 0, ease: "power2.inOut", overwrite: "auto", onUpdate: () => { this.camera.updateProjectionMatrix(); this.invalidate(); } });
+  }
+
   private look(target: Vector3, dir: Vector3, dist: number, smooth: boolean) {
     this.orbitLimits();
+    this.lens(FOV, smooth);
     const { height } = this.viewport();
-    const perPx = (2 * dist * Math.tan((this.camera.fov * Math.PI) / 360)) / height;
+    const perPx = (2 * dist * Math.tan((FOV * Math.PI) / 360)) / height;
     const p = target.clone().addScaledVector(dir, dist);
     void this.controls.setFocalOffset((this.inset.right / 2) * perPx, ((this.inset.bottom - this.inset.top) / 2) * perPx, 0, smooth);
     void this.controls.setLookAt(p.x, p.y, p.z, target.x, target.y, target.z, smooth);
@@ -68,6 +80,7 @@ export class CameraManager {
         // Pivot just ahead of the eye, so dragging looks around the room.
         const eye = t.sub(p).normalize().multiplyScalar(0.05).add(p);
         this.controls.minDistance = this.controls.maxDistance = 0.05;
+        this.lens(FOV_INSIDE, smooth);
         void this.controls.setFocalOffset(0, 0, 0, smooth);
         void this.controls.setLookAt(p.x, p.y, p.z, eye.x, eye.y, eye.z, smooth);
       } else { const d = p.clone().sub(t); this.look(t, d.clone().normalize(), d.length(), smooth); }
@@ -85,7 +98,7 @@ export class CameraManager {
     const dir = dirs[name];
     if (!dir) return false;
     dir.normalize();
-    this.look(this.box.getCenter(new Vector3()), dir, this.distance(this.box, dir, name === "hero" ? 1.02 : 1.12), smooth);
+    this.look(this.box.getCenter(new Vector3()), dir, this.distance(this.box, dir, name === "hero" ? 1.08 : 1.14) * (1 + this.spread * 0.5), smooth);
     return true;
   }
 
@@ -99,6 +112,9 @@ export class CameraManager {
     if (!axis) dir.y = Math.max(dir.y, 0.12);
     this.look(c, dir.normalize(), Math.max(this.distance(box, dir, 1.7), this.box.getSize(new Vector3()).length() * 0.2), true);
   }
+
+  /** Step back as the model comes apart. */
+  explode(amount: number) { this.spread = amount; this.view("hero"); }
 
   zoom(factor: number) { void this.controls.dollyTo(this.controls.distance / factor, true); }
 }

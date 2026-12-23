@@ -22,7 +22,7 @@ export class ModelLoader {
   }
 
   async load(src: { url?: string; data?: ArrayBuffer }, onProgress: (f: number) => void, signal: AbortSignal): Promise<LoadedModel> {
-    const data = src.data ?? (await fetchBytes(src.url!, onProgress, signal));
+    const data = src.data ?? config.unpack(await fetchBytes(src.url!, onProgress, signal));
     signal.throwIfAborted();
     const bytes = data.byteLength;
     const gltf = await this.loader.parseAsync(data.slice(0), "");

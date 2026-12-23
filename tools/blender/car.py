@@ -166,7 +166,7 @@ def finish(o, ref):
     """Copy the uncut skin's normals back so reflections flow across shut lines."""
     me = o.data
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
     bm = bmesh.new()
     bm.from_mesh(me)
     bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges)
@@ -178,12 +178,14 @@ def finish(o, ref):
         for li in p.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
             loc, n, fi, dist = tree.find_nearest(co)
-            if dist is not None and dist < .003 and p.normal.dot(n) > .6:
-                f = rme.polygons[fi]           # smooth normal by inverse-distance blend of corners
-                acc = Vector()
-                for vi in f.vertices:
-                    v = rme.vertices[vi]
-                    acc += v.normal / max(1e-6, (v.co - loc).length)
+            # The shell has two faces: the reference skin itself and its copy one skin thickness away.
+            side = 1 if p.normal.dot(n) > 0 else -1
+            on_skin = dist is not None and (dist < .003 if side > 0 else abs(dist - .022) < .008)
+            if on_skin and abs(p.normal.dot(n)) > .6:
+                vs = [rme.vertices[vi] for vi in rme.polygons[fi].vertices]
+                acc = Vector()             # generalised barycentric weights: continuous across face borders
+                for v, w in zip(vs, poly_3d_calc([v.co for v in vs], loc)):
+                    acc += v.normal * (w * side)
                 normals.append(tuple(acc.normalized()))
             else:
                 normals.append(tuple(p.normal))
@@ -215,7 +217,7 @@ def wheel(parent_mat, name):
 def build(stage=None):
     reset()
     paint = mat("Body paint", "#b3221c", .32, .25, coat=1.0, coat_rough=.04, editable=True, label="Body")
-    glass = mat("Glass", "#0b1013", .04, 0, alpha=.42)
+    glass = mat("Glass", "#0b1013", .04, 0, alpha=.6)
     trim = mat("Trim", "#0c0d0e", .38, 0)
     black = mat("Underbody", "#0a0b0c", .85, 0)
     chrome = mat("Bright trim", "#c9ccd0", .16, 1, editable=True, label="Bright trim")
@@ -335,11 +337,11 @@ def build(stage=None):
             y = s * (.52 + i * .125)
             z = .583 + i * .020
             bow = .17 * ((y / .75)**2)
-            proj.append(cyl("p", .020, .02, lens, (2.318 - bow - i * .012, y, z), axis="X", seg=20, bevel=.004))
-        drl = tube("drl", [(2.345 - .17 * (y / .75)**2 - max(0, y - .7) * .55, s * y, .556 + (y - .45) * .13) for y in np.linspace(.46, .86, 7)], .0045, lens, seg=8, sub=3)
+            proj.append(cyl("p", .024, .02, lens, (2.318 - bow - i * .012, y, z), axis="X", seg=20, bevel=.004))
+        drl = tube("drl", [(2.345 - .17 * (y / .75)**2 - max(0, y - .7) * .55, s * y, .556 + (y - .45) * .13) for y in np.linspace(.46, .86, 7)], .0075, lens, seg=8, sub=3)
         o = join([h, *proj, drl], f"Headlight_{sd.title()}", root)
         set_origin(o, (2.2, s * .66, .60))
-        light(o, "headlight", f"{sd.title()} headlight", "#eaf2ff", 14, dict(type="spot", intensity=60, distance=14, angle=26, penumbra=.7, dir=(1, 0, -.10), offset=(.22, 0, 0)), ["headlight", "front", sd, "light"], "Lights", material="Headlight LED")
+        light(o, "headlight", f"{sd.title()} headlight", "#eaf2ff", 14, dict(type="spot", intensity=90, distance=14, angle=34, penumbra=.9, dir=(1, 0, -.30), offset=(.22, 0, 0)), ["headlight", "front", sd, "light"], "Lights", material="Headlight LED")
         for k, pos, lx in (("F", "Front", 2.15), ("R", "Rear", -2.2)):
             o = lamps[k + side]
             o.name = f"Indicator_{pos}_{sd.title()}"
@@ -378,6 +380,7 @@ def build(stage=None):
     cab.append(box("fw", (.05, 1.62, .55), black, (.98, 0, .54)))
     cab.append(box("rb", (.05, 1.30, .62), black, (-1.36, 0, .56)))
     cab.append(prism("ds", rounded([(.96, .55), (.99, .86), (.72, .835), (.60, .77), (.62, .70), (.80, .62), (.80, .55)], .03), 1.56, dash, "XZ", bevel=.012))
+    cab.append(prism("cowl", [(.88, .80), (1.05, .80), (1.05, .900), (.94, .918), (.88, .905)], 1.36, dash, "XZ"))
     cab.append(box("dt", (.012, 1.50, .035), leather, (.613, 0, .738), bevel=.004))
     cab.append(box("tun", (1.25, .22, .22), dash, (.02, 0, .37), bevel=.03, seg=3))
     cab.append(box("pan", (.40, .20, .02), chrome, (.16, 0, .487), bevel=.006))
@@ -431,7 +434,7 @@ def build(stage=None):
     if stage:
         return
     export("car", {"title": "Fastback EV", "category": "vehicle", "front": [1, 0, 0],
-                   "views": {"Driver seat": {"position": [-.42, 1.06, -.36], "target": [.8, .86, -.36], "inside": True}}})
+                   "views": {"Driver seat": {"position": [-.14, 1.12, -.36], "target": [.8, .93, -.36], "inside": True}}})
 
 
 if __name__ == "__main__":
