@@ -1,0 +1,39 @@
+@import "tailwindcss" source("../");
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme inline {
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-fill: var(--fill);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+}
+
+:root { --panel: #fbfbf9; --ink: #15181a; --mute: #5c6366; --line: #dcdedb; --fill: #eceeeb; --accent: #2348e0; --on-accent: #fff; --page: #cfd1cf; color-scheme: light; }
+[data-dark="true"] { --panel: #191c1f; --ink: #f0f1ee; --mute: #a2a9ac; --line: #30353a; --fill: #282c31; --accent: #93a8ff; --on-accent: #0f1430; --page: #0e1114; color-scheme: dark; }
+
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--page); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+canvas:focus-visible { outline-offset: -3px; }
+
+.panel { background: var(--panel); color: var(--ink); border-radius: 14px; box-shadow: 0 1px 2px #0000001a, 0 12px 32px -12px #00000040; }
+
+/* Range input: a filled track the thumb rides on, comfortable to grab on touch. */
+.range { appearance: none; width: 100%; height: 28px; background: transparent; --p: 0%; cursor: pointer; margin: 0; }
+.range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--line) var(--p)); }
+.range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--line) var(--p)); }
+.range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); }
+.range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); }
+
+.scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; overscroll-behavior: contain; }
+.strip { overflow-x: auto; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(350%); } }

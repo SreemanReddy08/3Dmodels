@@ -1,0 +1,77 @@
+{
+  "cabinet": {
+    "raw": 963300,
+    "full": {
+      "bytes": 679904,
+      "triangles": 13206,
+      "draws": 42,
+      "textures": 6
+    },
+    "lod1": {
+      "bytes": 278596,
+      "triangles": 7795,
+      "draws": 42,
+      "textures": 6
+    }
+  },
+  "car": {
+    "raw": 1736176,
+    "full": {
+      "bytes": 431692,
+      "triangles": 69858,
+      "draws": 66,
+      "textures": 0
+    },
+    "lod1": {
+      "bytes": 291480,
+      "triangles": 35810,
+      "draws": 66,
+      "textures": 0
+    }
+  },
+  "gearbox": {
+    "raw": 755376,
+    "full": {
+      "bytes": 191656,
+      "triangles": 27992,
+      "draws": 24,
+      "textures": 0
+    },
+    "lod1": {
+      "bytes": 123840,
+      "triangles": 13174,
+      "draws": 24,
+      "textures": 0
+    }
+  },
+  "house": {
+    "raw": 1133076,
+    "full": {
+      "bytes": 719356,
+      "triangles": 16952,
+      "draws": 94,
+      "textures": 12
+    },
+    "lod1": {
+      "bytes": 492084,
+      "triangles": 10198,
+      "draws": 94,
+      "textures": 12
+    }
+  },
+  "laptop": {
+    "raw": 480712,
+    "full": {
+      "bytes": 125396,
+      "triangles": 14600,
+      "draws": 29,
+      "textures": 1
+    },
+    "lod1": {
+      "bytes": 90384,
+      "triangles": 7804,
+      "draws": 29,
+      "textures": 1
+    }
+  }
+}
