@@ -86,7 +86,7 @@ function Group({ title, cs }: { title: string; cs: Component[] }) {
   return (
     <Section title={title} action={action}>
       <ul>{(open ? cs : cs.slice(0, 5)).map((c) => <Row key={c.id} c={c} />)}</ul>
-      {!open && <TextButton className="-ml-2" onClick={() => setOpen(true)}>Show {cs.length - 5} more</TextButton>}
+      {!open && cs.length > 5 && <TextButton className="-ml-2" onClick={() => setOpen(true)}>Show {cs.length - 5} more</TextButton>}
     </Section>
   );
 }

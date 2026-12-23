@@ -7,6 +7,8 @@ import { createIO, optimize, describe } from "./pipeline.mjs";
 const RAW = "build/raw";
 const OUT = "public/models";
 await mkdir(OUT, { recursive: true });
+// Thin shells that meet edge to edge show gaps if the simplifier moves their borders.
+const LOD = { supercar: { error: 0.0015, lockBorder: true } };
 const io = await createIO();
 const names = process.argv.slice(2).length ? process.argv.slice(2) : (await readdir(RAW)).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4));
 
@@ -17,7 +19,7 @@ try { manifest = JSON.parse(await readFile(manifestPath, "utf8")); } catch {}
 for (const name of names) {
   const raw = path.join(RAW, `${name}.glb`);
   const entry = { raw: (await stat(raw)).size };
-  for (const [suffix, opts] of [["", { ratio: 1, textureSize: 1024 }], [".lod1", { ratio: 0.45, error: 0.004, textureSize: 256 }]]) {
+  for (const [suffix, opts] of [["", { ratio: 1, textureSize: 1024 }], [".lod1", { ratio: 0.45, error: 0.004, textureSize: 256, ...LOD[name] }]]) {
     const doc = await io.read(raw);
     await optimize(doc, opts);
     const bytes = await io.writeBinary(doc);

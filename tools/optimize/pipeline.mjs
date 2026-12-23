@@ -25,9 +25,9 @@ const imageDecoder = async (buffer) => {
  * Nodes are never joined or flattened: the node hierarchy IS the interaction model.
  * @param {import("@gltf-transform/core").Document} doc
  */
-export async function optimize(doc, { ratio = 1, error = 0.0005, textureSize = 1024, compressTextures = true } = {}) {
+export async function optimize(doc, { ratio = 1, error = 0.0005, lockBorder = false, textureSize = 1024, compressTextures = true } = {}) {
   const steps = [dedup(), resample(), weld()];
-  if (ratio < 1) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio, error, lockBorder: false }));
+  if (ratio < 1) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio, error, lockBorder }));
   steps.push(prune({ keepLeaves: true, keepExtras: true, keepAttributes: false }));
   // KTX2 needs power-of-two-ish sizes; multiples of four are required for block compression.
   steps.push(textureCompress({ encoder: sharp, targetFormat: "png", resize: [textureSize, textureSize] }));

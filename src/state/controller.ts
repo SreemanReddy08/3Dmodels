@@ -124,7 +124,8 @@ export async function submit(text: string, opts: { image?: GenerateRequest["imag
   if (it.intent === "generate") return generate(it.prompt, opts.provider);
   if (it.intent === "library") {
     const words = it.query.toLowerCase().split(/\W+/);
-    const hit = LIBRARY.find((m) => m.words.some((w) => words.includes(w)));
+    const query = ` ${words.join(" ")} `;
+    const hit = LIBRARY.find((m) => m.words.some((w) => query.includes(` ${w} `)));
     // "a red sports car" is a request for something new; "a car" is the one on the shelf.
     if (hit && words.filter((w) => !["a", "an", "the", "model", "of", "3d"].includes(w)).length <= 2) { openModel(libraryModel(hit.id)); return say(`Opening the ${hit.title.toLowerCase()}.`); }
     return generate(it.query, opts.provider);

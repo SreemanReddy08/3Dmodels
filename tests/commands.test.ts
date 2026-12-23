@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { interpret, suggestions } from "@/core/CommandProcessor";
 import { inspectGlb } from "./helpers";
 
-const models = Object.fromEntries(["car", "house", "cabinet", "laptop", "gearbox"].map((n) => [n, inspectGlb(n).registry]));
+const models = Object.fromEntries(["supercar", "car", "house", "cabinet", "laptop", "gearbox"].map((n) => [n, inspectGlb(n).registry]));
 const run = (m: string, t: string) => interpret(t, models[m], { parts: {}, clips: {} });
 const act = (m: string, t: string) => { const r = run(m, t); if (r.intent !== "act") throw new Error(`${t} -> ${JSON.stringify(r)}`); return r; };
 
@@ -15,6 +15,8 @@ describe("commands from the brief", () => {
   });
   it("opens the front door of the house only", () => expect(act("house", "Open the front door.").actions).toEqual([{ type: "joint", targets: ["Front_Door"], value: 1 }]));
   it("opens both front doors of the car", () => expect((act("car", "open the front doors").actions[0] as any).targets.sort()).toEqual(["Door_Front_Left", "Door_Front_Right"]));
+  it("opens both supercar doors", () => expect((act("supercar", "open the doors").actions[0] as any).targets.sort()).toEqual(["Door_Left", "Door_Right"]));
+  it("paints only the supercar body", () => expect(act("supercar", "make the body midnight blue").actions).toMatchObject([{ type: "color", materials: ["Paint 1 Carmine"] }]));
   it("rotates the wheels", () => expect((act("car", "Rotate the wheels.").actions[0] as any).targets).toHaveLength(4));
   it("shows internal components", () => { for (const m of ["laptop", "gearbox", "car"]) expect(act(m, "Show me the internal components.").actions[0]).toEqual({ type: "internals", on: true }); });
   it("paints the body red", () => expect(act("car", "Change the body color to red.").actions[0]).toMatchObject({ type: "color", materials: ["Body paint"] }));
@@ -75,7 +77,7 @@ describe("refuses what the model can't do", () => {
 });
 
 describe("model requests", () => {
-  it.each([["generate a vintage motorbike", "generate"], ["create an articulated desk lamp", "generate"], ["show me a house", "library"], ["make a robot dog", "generate"], ["load the gearbox", "library"], ["open the house model", "library"], ["show me the laptop", "library"]])("%s", (t, intent) => expect(run("car", t).intent).toBe(intent));
+  it.each([["generate a vintage motorbike", "generate"], ["create an articulated desk lamp", "generate"], ["show me a house", "library"], ["make a robot dog", "generate"], ["load the gearbox", "library"], ["open the house model", "library"], ["show me the laptop", "library"], ["open the supercar model", "library"], ["show me the sports car", "library"]])("%s", (t, intent) => expect(run("car", t).intent).toBe(intent));
   it("does not swap the model for a missing part", () => expect(["unknown", "act"]).toContain(run("car", "open the sunroof").intent));
   it("keeps the wording", () => expect(run("car", "Generate a Vintage red Motorbike.")).toEqual({ intent: "generate", prompt: "Vintage red Motorbike" }));
 });

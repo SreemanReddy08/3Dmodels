@@ -52,7 +52,7 @@ function Effects() {
   return (
     <EffectComposer multisampling={q.msaa} enableNormalPass={false}>
       {q.ao ? <N8AO aoRadius={size * 0.035} distanceFalloff={size * 0.02} intensity={2.2} quality="medium" halfRes /> : <></>}
-      <Bloom mipmapBlur luminanceThreshold={1.15} luminanceSmoothing={0.3} intensity={0.55} radius={0.72} />
+      <Bloom mipmapBlur luminanceThreshold={1.6} luminanceSmoothing={0.3} intensity={0.55} radius={0.72} />
       <ToneMapping mode={ToneMappingMode.NEUTRAL} />
     </EffectComposer>
   );

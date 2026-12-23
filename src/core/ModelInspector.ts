@@ -14,7 +14,7 @@ export function inspectModel(scene: Object3D, clips: AnimationClip[], bytes = 0)
   const meta = findModelMeta(scene);
   const handles = new Map<string, PartHandle>();
   const components: Component[] = [];
-  const box = new Box3().setFromObject(scene);
+  const box = new Box3().setFromObject(scene, true);
 
   const metaNodes: Object3D[] = [];
   scene.traverse((o) => o.userData.component && metaNodes.push(o));
@@ -91,6 +91,7 @@ export function inspectModel(scene: Object3D, clips: AnimationClip[], bytes = 0)
     clips,
     registry: {
       title: meta.title ?? "Imported model",
+      credit: meta.credit && /^https:\/\//.test(meta.credit.url) ? meta.credit : undefined,
       category: meta.category ?? "object",
       components,
       byId,

@@ -43,6 +43,8 @@ export interface LampMeta {
 }
 
 export interface ModelMeta {
+  /** Attribution the licence asks for. Shown under the title. */
+  credit?: { text: string; url: string };
   title?: string;
   category?: string;
   front?: Vec3;
@@ -85,6 +87,7 @@ export interface MaterialInfo {
 }
 
 export interface Registry {
+  credit?: { text: string; url: string };
   title: string;
   category: string;
   components: Component[];

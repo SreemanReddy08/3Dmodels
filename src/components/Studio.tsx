@@ -21,7 +21,7 @@ export interface StudioProps {
   save?: ((name: string, data: ArrayBuffer) => void) | null;
 }
 
-export function Studio({ services, initial = "car", save }: StudioProps) {
+export function Studio({ services, initial = "supercar", save }: StudioProps) {
   useState(() => configureServices(services)); // before the children's effects ask for them
   const root = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<"wait" | "yes" | "no">("wait");
@@ -87,11 +87,13 @@ export function Studio({ services, initial = "car", save }: StudioProps) {
 function Title({ save, compact }: { save?: StudioProps["save"]; compact?: boolean }) {
   const title = useViewer((s) => s.registry?.title ?? s.source?.title ?? "");
   const stats = useViewer((s) => s.registry?.stats);
+  const credit = useViewer((s) => s.registry?.credit);
   const data = useViewer((s) => (s.source?.origin === "generated" ? s.source.data : undefined));
   return (
     <div className={`pointer-events-auto ${compact ? "panel min-w-0 px-3 py-2" : "panel w-max max-w-[340px] px-3.5 py-2.5"}`}>
       <h1 className={`font-bold leading-none [font-stretch:115%] ${compact ? "truncate text-lg" : "text-xl"}`}>{title}</h1>
       {stats && <p className="mt-1 whitespace-nowrap text-[13px] opacity-75">{size(stats.bytes)}{!compact && `, ${stats.triangles.toLocaleString("en")} triangles`}</p>}
+      {credit && <details className="mt-1 max-w-[300px] text-[13px]"><summary className="cursor-pointer opacity-75">Credit</summary><a href={credit.url} target="_blank" rel="noreferrer" className="mt-1 block underline">{credit.text}</a></details>}
       {data && save && <button type="button" className="mt-2 flex h-9 items-center gap-2 rounded-lg bg-fill px-3 text-sm hover:bg-line" onClick={() => save(`${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.glb`, data)}><Download size={16} />Save GLB</button>}
     </div>
   );

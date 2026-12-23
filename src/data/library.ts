@@ -4,6 +4,7 @@ import { config } from "@/config";
 export interface LibraryItem { id: string; title: string; words: string[] }
 
 export const LIBRARY: LibraryItem[] = [
+  { id: "supercar", title: "Concept supercar", words: ["supercar", "sports car", "concept car", "hypercar", "fancy car"] },
   { id: "car", title: "Fastback EV", words: ["car", "sedan", "vehicle", "ev", "fastback"] },
   { id: "house", title: "Two-storey house", words: ["house", "home", "building", "villa"] },
   { id: "cabinet", title: "Walnut sideboard", words: ["cabinet", "sideboard", "furniture", "drawers", "dresser"] },

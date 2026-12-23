@@ -49,6 +49,9 @@ export class InteractionManager {
     this.bounds = contentBounds(model, scene);
     this.size = this.bounds.getSize(v.clone()).length();
     const center = this.bounds.getCenter(new Vector3());
+    // When everything hangs off one base part, taking the model apart separates that part's children instead.
+    const tops = model.registry.components.filter((c) => !c.parent);
+    const base = tops.length === 1 ? tops[0].id : null;
     for (const h of model.handles.values()) {
       const c = model.registry.byId[h.id] ?? null;
       const j = h.meta.joint;
@@ -58,7 +61,7 @@ export class InteractionManager {
         explodeDir: new Vector3(), value: c?.joint?.rest ?? 0, glow: 0, ghost: 0, angle: 0, omega: 0, phase: 0,
       };
       if (h.node instanceof Light) rig.punctual = { light: h.node, intensity: h.node.intensity || 1 };
-      const parent = c?.parent ? model.registry.byId[c.parent] : null;
+      const parent = c?.parent && c.parent !== base ? model.registry.byId[c.parent] : null;
       if (c && !parent && !(c.assembly && c.joint) && c.kind !== "ground") {
         const pc = new Box3().setFromObject(h.node).getCenter(new Vector3());
         rig.explodeDir.copy(pc.sub(center));
@@ -236,7 +239,7 @@ export class InteractionManager {
   }
 
   node(id: string) { return this.rigs.get(id)?.h.node ?? null; }
-  boxOf(ids: string[]) { const b = new Box3(); for (const id of ids) { const n = this.node(id); if (n) b.union(new Box3().setFromObject(n)); } return b; }
+  boxOf(ids: string[]) { const b = new Box3(); for (const id of ids) { const n = this.node(id); if (n) b.union(new Box3().setFromObject(n, true)); } return b; }
 
   dispose() {
     for (const r of this.rigs.values()) { gsap.killTweensOf(r); r.lamp?.dispose(); }
@@ -249,12 +252,12 @@ export class InteractionManager {
 /** Bounds of the subject, ignoring any ground or garden it stands on. */
 function contentBounds(model: InspectedModel, scene: Object3D): Box3 {
   const grounds = model.registry.components.filter((c) => c.kind === "ground").map((c) => model.handles.get(c.id)!.node);
-  if (!grounds.length) return new Box3().setFromObject(scene);
+  if (!grounds.length) return new Box3().setFromObject(scene, true); // exact: a turned wheel must not sink the floor
   const b = new Box3();
   scene.traverse((o) => {
     if (!(o instanceof Mesh)) return;
     for (let n: Object3D | null = o; n; n = n.parent) if (grounds.includes(n)) return;
-    b.expandByObject(o);
+    b.expandByObject(o, true);
   });
   return b;
 }

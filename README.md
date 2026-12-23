@@ -68,3 +68,18 @@ Python scripts in `tools/blender` build the samples (`pip install bpy`, then `np
 - The generation routes spend money and have no sign-in. Add authentication before exposing them.
 - The Claude, Tripo and Meshy calls follow the current documentation but have not been run against live accounts.
 - Frame rates were not measured on physical phones.
+
+## Third-party model
+
+The "Aero concept supercar" sample is adapted from [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)
+by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, based on a public domain model by Unity Fan. It is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), which allows commercial use as long as the credit stays. The viewer
+shows that credit under the model's title.
+
+Changed here: working hinges, axles, steering and lamps were added, the lamp pairs were split, glass, paint and wheel materials
+were adjusted, and the Khronos and 3D Commerce logos were removed. To rebuild it from the original file:
+
+```bash
+node tools/import/supercar.mjs path/to/CarConcept.glb
+node tools/optimize/optimize.mjs supercar
+```
