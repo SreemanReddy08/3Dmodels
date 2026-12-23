@@ -1,6 +1,6 @@
 "use client";
 
-import { CameraControls, ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { CameraControls, Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Bloom, EffectComposer, N8AO, ToneMapping } from "@react-three/postprocessing";
 import gsap from "gsap";
@@ -8,6 +8,7 @@ import type CameraControlsImpl from "camera-controls";
 import { ToneMappingMode } from "postprocessing";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BufferAttribute, Color, DirectionalLight, Group, Mesh, MeshStandardMaterial, NeutralToneMapping, NoToneMapping, PerspectiveCamera, RingGeometry, Vector3, type Material } from "three";
+import { GroundShadow } from "./GroundShadow";
 import { CameraManager, FOV } from "@/core/CameraManager";
 import { Highlighter } from "@/core/Highlighter";
 import { InteractionManager } from "@/core/InteractionManager";
@@ -61,7 +62,6 @@ function Effects() {
 function Lighting() {
   const mood = useViewer((s) => s.mood);
   const tier = useViewer((s) => s.tier);
-  const source = useViewer((s) => s.source?.id);
   const status = useViewer((s) => s.status);
   const { scene, invalidate, gl } = useThree();
   const key = useRef<DirectionalLight>(null);
@@ -117,7 +117,7 @@ function Lighting() {
       <mesh ref={ground} geometry={disc} scale={size * 3.2} position={[0, -size * 0.0008, 0]} receiveShadow renderOrder={-2} raycast={() => null}>
         <meshStandardMaterial vertexColors transparent depthWrite={false} roughness={0.94} envMapIntensity={0.55} />
       </mesh>
-      <ContactShadows key={`${source}-${status}-${tier}`} position={[0, size * 0.0006, 0]} scale={size * 1.6} far={size * 0.16} blur={2.1} opacity={0.68} resolution={QUALITY[tier].contact} renderOrder={-1} />
+      <GroundShadow size={size} resolution={QUALITY[tier].contact} />
       <Environment resolution={256} frames={1}>
         <color attach="background" args={["#767b7e"]} />
         <Lightformer form="rect" intensity={3.4} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 3.4, 1]} />
