@@ -7,8 +7,8 @@ import { createIO, optimize, describe } from "./pipeline.mjs";
 const RAW = "build/raw";
 const OUT = "public/models";
 await mkdir(OUT, { recursive: true });
-// Thin shells that meet edge to edge show gaps if the simplifier moves their borders.
-const LOD = { supercar: { error: 0.0015, lockBorder: true } };
+// Glossy panels show every normal the simplifier disturbs, so these materials keep their full geometry.
+const LOD = { supercar: { keep: /^(Paint|Glass)/ } };
 const io = await createIO();
 const names = process.argv.slice(2).length ? process.argv.slice(2) : (await readdir(RAW)).filter((f) => f.endsWith(".glb")).map((f) => f.slice(0, -4));
 

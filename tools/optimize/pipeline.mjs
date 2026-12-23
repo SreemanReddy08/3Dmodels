@@ -1,6 +1,6 @@
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from "@gltf-transform/extensions";
-import { dedup, prune, reorder, quantize, resample, simplify, textureCompress, weld } from "@gltf-transform/functions";
+import { dedup, prune, reorder, quantize, resample, simplifyPrimitive, textureCompress, weld } from "@gltf-transform/functions";
 import draco3d from "draco3dgltf";
 import { ktx2 } from "ktx2-encoder/gltf-transform";
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
@@ -25,9 +25,13 @@ const imageDecoder = async (buffer) => {
  * Nodes are never joined or flattened: the node hierarchy IS the interaction model.
  * @param {import("@gltf-transform/core").Document} doc
  */
-export async function optimize(doc, { ratio = 1, error = 0.0005, lockBorder = false, textureSize = 1024, compressTextures = true } = {}) {
+export async function optimize(doc, { ratio = 1, error = 0.0005, keep = null, textureSize = 1024, compressTextures = true } = {}) {
   const steps = [dedup(), resample(), weld()];
-  if (ratio < 1) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio, error, lockBorder }));
+  if (ratio < 1) steps.push((d) => {
+    for (const mesh of d.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
+      if (!keep?.test(p.getMaterial()?.getName() ?? "")) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error, lockBorder: false });
+    }
+  });
   steps.push(prune({ keepLeaves: true, keepExtras: true, keepAttributes: false }));
   // KTX2 needs power-of-two-ish sizes; multiples of four are required for block compression.
   steps.push(textureCompress({ encoder: sharp, targetFormat: "png", resize: [textureSize, textureSize] }));
